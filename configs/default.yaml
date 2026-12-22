@@ -1,0 +1,35 @@
+# Default configuration for the VGG16 + LSTM violence classifier.
+# Every key is optional; omitted keys fall back to the defaults in
+# src/video_analysis/config.py. Unknown keys are rejected.
+
+seed: 42
+
+paths:
+  raw_dir: data/raw                # contains violence/ and non_violence/
+  manifest: data/manifest.csv
+  features_dir: data/features      # one <clip>.npy of shape (frames_per_clip, feature_dim)
+  models_dir: models
+  outputs_dir: outputs
+
+data:
+  frames_per_clip: 20              # evenly sampled across the whole clip
+  image_size: 224                  # VGG16 input resolution
+  preprocessing: vgg16             # vgg16 (ImageNet caffe-style) | rescale (x / 255, legacy)
+  validation_fraction: 0.1         # fraction of groups per class
+  test_fraction: 0.2               # fraction of groups per class
+  group_regex: null                # e.g. "^(?P<group>[a-z]+\\d+)_" (file-name prefix)
+  video_extensions: [".mp4", ".avi", ".mov", ".mkv"]
+
+model:
+  feature_dim: 4096                # VGG16 fc2 output size
+  lstm_units: 512
+  dense_units: 1024
+  bottleneck_units: 50
+  dropout: 0.0                     # the original notebook used no dropout
+
+training:
+  learning_rate: 0.001             # Adam default, as in the original notebook
+  batch_size: 500                  # original notebook value
+  epochs: 200                      # upper bound; early stopping usually ends sooner
+  early_stopping_patience: 20
+  feature_batch_size: 32           # frames per VGG16 forward pass during extraction
