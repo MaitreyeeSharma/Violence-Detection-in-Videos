@@ -1,24 +1,54 @@
-# Video Violence Classification using CNN and LSTM
+# Video Classification | CNN + LSTM
+![CI](https://github.com/MaitreyeeSharma/Voilence-Detection-using-CNN-and-LSTM/actions/workflows/evaluation-ci.yml/badge.svg)
 
-Academic machine-learning prototype for binary video classification. It explores spatial feature extraction using VGG16 and temporal classification with an LSTM.
+An academic binary video-classification prototype exploring spatial features with VGG16 and temporal sequence modeling with LSTM. This repository retains original experiment notebooks and adds a reproducible, testable evaluation pipeline.
 
-## Workflow
+## Technical objective
+Classify a short video sequence into two labels using frame-level visual features and temporal context. Evaluate model discrimination and threshold trade-offs on held-out groups, not training data.
 
-1. Read video frames with OpenCV and resize them.
-2. Extract feature vectors from a trained VGG16 model.
-3. Pass the feature sequence to an LSTM classifier.
-4. Return a binary classification.
+## Architecture
+```mermaid
+flowchart LR
+ A[Local video] --> B[20 evenly sampled frames]
+ B --> C[224x224 RGB / VGG16 preprocessing]
+ C --> D[4096-dim fc2 feature sequence]
+ D --> E[LSTM sigmoid classifier]
+ E --> F[Score and validation-selected threshold]
+ F --> G[Held-out evaluation]
+```
 
-The existing inference notebook uses 20 frames, 224 × 224 input images and 4,096-dimensional features from VGG16's fc2 layer.
+## Engineering additions
+- Fixed-length, deterministic frame sampling, including short clips; explicit decode and shape validation.
+- Optional CLI inference using user-supplied compatible trained VGG16 feature and LSTM checkpoints.
+- Evaluation CLI with strict prediction schema, duplicate and source-group leakage detection.
+- Validation-only threshold sweep with test-set precision, recall, F1, confusion matrix, ROC AUC and average precision.
+- Unit tests and CI independent of large models or datasets.
 
-## Repository
+## Repository layout
+| Path | Role |
+|---|---|
+| DWDM/dwdm.ipynb | Original training experiments |
+| DWDM/inference.ipynb | Historical inference prototype |
+| video_analysis/inference.py | Frame sampling and optional checkpoint inference |
+| video_analysis/evaluation.py | Group-aware evaluation and threshold selection |
+| infer.py | Local clip CLI |
+| evaluate.py | Held-out prediction evaluation CLI |
+| tests/ | Sampling, holdout and leakage checks |
 
-- `DWDM/dwdm.ipynb`: training and experimentation notebook.
-- `DWDM/inference.ipynb`: inference prototype.
-- `DWDM/requirements.txt`: historical Python dependency list.
+## Reproduce evaluation
+```bash
+pip install -r requirements-eval.txt
+python -m unittest discover -s tests -v
+python evaluate.py predictions.csv --output evaluation.json
+```
+CSV contract: clip_id, group_id (source recording/group), split (validation or test), label (0 or 1), score (probability from 0 to 1). Provide real, independently evaluated predictions from consented/licensed data; both splits require both labels. Group IDs cannot cross splits. The validator cannot independently verify how original training was split.
+
+## Optional inference
+```bash
+pip install -r requirements-inference.txt
+python infer.py sample.mp4 --features vgg16_fc2.h5 --classifier model.h5 --threshold 0.5
+```
+Use the validation-selected threshold instead of the illustrative 0.5. The feature model must output 4096 fc2 features per frame and the classifier must accept 20 frames and emit a single probability. Confirm preprocessing and class mapping match training.
 
 ## Reproduction limitations
-
-The notebooks use local file paths and expect model checkpoints (`model.h5` and `vgg16_model.h5`) that are not tracked. The inference prototype assumes a fixed 20-frame sequence and requires handling shorter clips before deployment. Dependency versions, dataset splits and evaluation metrics need verification before reporting accuracy. No production detection guarantees are claimed.
-
-Use licensed or consented sample media and validate false positives/negatives before considering downstream use. This prototype is not a substitute for human review.
+The original notebooks use local paths and require unavailable checkpoints; no trained model, dataset or measured performance is supplied. The optional inference path requires independent validation with compatible checkpoints and has not been run against a trained model. The new evaluation tests use synthetic probabilities to validate metric arithmetic, not model accuracy. Use consented/licensed media only; this is a research prototype and not a production monitoring or automated safety-decision system.
