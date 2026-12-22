@@ -1,0 +1,15 @@
+* text=auto eol=lf
+
+*.bat text eol=crlf
+*.ps1 text eol=crlf
+
+*.ipynb text eol=lf linguist-documentation
+notebooks/** linguist-documentation
+
+*.mp4 binary
+*.avi binary
+*.npy binary
+*.h5 binary
+*.keras binary
+*.png binary
+*.jpg binary
