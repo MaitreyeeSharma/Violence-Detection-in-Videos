@@ -1,8 +1,26 @@
 # Violence Detection in Videos
 
+## Problem
+
+Reviewers need to understand how many clips a violence classifier misses and how often it flags ordinary footage. A single accuracy score hides that trade-off.
+
+See the [system architecture](#architecture) for the main pipeline.
+
+## Threshold review
+
+Compare decision thresholds on labeled validation clips. Use 1 for violence and 0 for non-violence. Keep the test set separate.
+
+![Threshold review running locally with fictional input](review/preview.png)
+
+Download the repository and open [review/index.html](review/index.html) locally. Expand **Edit input records**, change the example JSON and select **Apply changes**. Filter the table to export just the visible rows. This standalone tool processes up to 500 records in memory and has no live connection to the main application.
+
+Run `node review/analysis.test.cjs` from the repository root to check the calculations and input validation with Node.js 22.
+
+## Project overview
+
 **A reproducible CNN-LSTM pipeline that classifies short video clips as violent or non-violent.**
 
-[![CI](https://github.com/MaitreyeeSharma/Voilence-Detection-using-CNN-and-LSTM/actions/workflows/ci.yml/badge.svg)](https://github.com/MaitreyeeSharma/Voilence-Detection-using-CNN-and-LSTM/actions/workflows/ci.yml)
+[![CI](https://github.com/MaitreyeeSharma/Violence-Detection-in-Videos/actions/workflows/ci.yml/badge.svg)](https://github.com/MaitreyeeSharma/Violence-Detection-in-Videos/actions/workflows/ci.yml)
 ![Python](https://img.shields.io/badge/python-3.11%20%7C%203.12-blue)
 ![TensorFlow](https://img.shields.io/badge/TensorFlow-%E2%89%A52.16-orange)
 
@@ -91,8 +109,8 @@ flowchart LR
 ### Installation
 
 ```bash
-git clone https://github.com/MaitreyeeSharma/Voilence-Detection-using-CNN-and-LSTM.git
-cd Voilence-Detection-using-CNN-and-LSTM
+git clone https://github.com/MaitreyeeSharma/Violence-Detection-in-Videos.git
+cd Violence-Detection-in-Videos
 python -m venv .venv
 ```
 
