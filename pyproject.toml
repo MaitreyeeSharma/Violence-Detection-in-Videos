@@ -90,7 +90,7 @@ markers = [
 
 # ---------------------------------------------------------------- coverage
 [tool.coverage.run]
-source = ["video_analysis"]
+source = ["src/video_analysis"]
 branch = true
 omit = [
     # Pure TensorFlow graph construction; exercised by the `tf` test job instead.
